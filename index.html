@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Prompts Avanzado</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="min-h-screen bg-gray-50 p-4 md:p-8 font-sans text-gray-800">
+    <div class="max-w-5xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
+        
+        <!-- Header -->
+        <div class="bg-slate-900 text-white p-6 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <i data-lucide="camera" class="w-8 h-8 text-blue-400"></i>
+                <div>
+                    <h1 class="text-2xl font-bold">Generador de Prompts Avanzado</h1>
+                    <p class="text-slate-400 text-sm">Fotografía Editorial Hiperrealista con Composición Fija</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-0">
+            
+            <!-- Panel de Controles -->
+            <div class="lg:col-span-2 p-6 bg-slate-50 border-r border-gray-100 overflow-y-auto max-h-[calc(100vh-200px)]">
+                <div class="flex items-center gap-2 mb-6 text-slate-800">
+                    <i data-lucide="sliders" class="w-5 h-5"></i>
+                    <h2 class="text-lg font-semibold">Variables Editables</h2>
+                </div>
+
+                <!-- Contenedor dinámico para los Selects -->
+                <div id="controls-container" class="space-y-5">
+                    <!-- Los selects se inyectarán aquí vía JS -->
+                </div>
+
+                <div class="mt-8 flex flex-col gap-2">
+                    <button
+                        id="btn-limpiar"
+                        class="flex items-center gap-2 text-sm text-red-500 hover:text-red-700 transition-colors w-full justify-center border border-red-200 hover:bg-red-50 py-2 rounded-lg bg-white shadow-sm"
+                    >
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        Limpiar todo
+                    </button>
+                    <button
+                        id="btn-resetear"
+                        class="flex items-center gap-2 text-sm text-slate-500 hover:text-slate-800 transition-colors w-full justify-center border py-2 rounded-lg bg-white shadow-sm"
+                    >
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                        Restablecer valores por defecto
+                    </button>
+                </div>
+            </div>
+
+            <!-- Panel de Resultado -->
+            <div class="lg:col-span-3 p-6 flex flex-col h-full">
+                <h2 class="text-lg font-semibold mb-4 text-slate-800">Prompt Generado</h2>
+                
+                <div class="relative flex-grow flex flex-col">
+                    <textarea
+                        id="prompt-output"
+                        readonly
+                        class="w-full flex-grow min-h-[250px] p-4 bg-slate-900 text-green-400 font-mono text-sm rounded-xl border border-slate-800 shadow-inner resize-none focus:outline-none leading-relaxed"
+                    ></textarea>
+                    
+                    <!-- Indicadores de restricciones actualizadas -->
+                    <div class="mt-4 flex flex-col gap-2">
+                        <div class="flex items-start gap-2 text-xs text-slate-600 bg-amber-50 p-3 rounded-lg border border-amber-100">
+                            <i data-lucide="alert-circle" class="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5"></i>
+                            <p><strong>Reglas Fijas Activas:</strong> Posición pegada al borde derecho. Textura hiperrealista sutil. <strong>Uso estricto de imagen subida (identidad de la modelo y diseño del celular inalterables).</strong></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6">
+                    <button
+                        id="btn-copiar"
+                        class="w-full py-3 px-4 rounded-xl font-medium text-white flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer bg-blue-600 hover:bg-blue-700"
+                    >
+                        <!-- El contenido del botón cambiará vía JS -->
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Opciones extendidas
+        const opciones = {
+            color_predominante: [
+                "azul_turquesa", "rojo_carmesi", "verde_esmeralda", "amarillo_mostaza",
+                "rosa_pastel", "negro_azabache", "blanco_puro", "gris_carbón",
+                "naranja_quemado", "violeta_profundo", "beige_neutro", "marrón_tierra"
+            ],
+            tipo_de_cuerpo: [
+                "cuerpo_espectacular_y_tonificado",
+                "con_curvas_pronunciadas_plus_size",
+                "muy_delgada_y_esbelta",
+                "atlética_y_musculosa",
+                "figura_reloj_de_arena_marcada",
+                "robusta_y_voluptuosa"
+            ],
+            ropa: [
+                "abrigo_largo_color_predominante_y_vestido_negro",
+                "vestido_corto_de_coctel_color_predominante",
+                "minifalda_de_cuero_negro_y_blusa_color_predominante",
+                "traje_de_sastre_color_predominante_monocromatico",
+                "vestido_midi_fluido_con_estampado_color_predominante",
+                "chaqueta_de_tweed_color_predominante_y_jeans_rectos",
+                "mono_largo_elegante_color_predominante",
+                "conjunto_de_punto_color_predominante_falda_y_top",
+                "vestido_lencero_de_seda_color_predominante",
+                "pantalones_palazzo_color_predominante_y_top_ajustado",
+                "falda_plisada_midi_color_predominante_y_jersey_fino",
+                "vestido_wrap_cruzado_color_predominante",
+                "blazer_oversize_color_predominante_y_pantalones_cortos",
+                "vestido_camisero_color_predominante_con_cinturon",
+                "top_con_hombros_descubiertos_color_predominante_y_falda_larga",
+                "kimono_largo_estampado_color_predominante_y_outfit_basico",
+                "vestido_de_cuero_color_predominante_ajustado",
+                "falda_lapiz_color_predominante_y_blusa_de_seda",
+                "conjunto_deportiva_chic_color_predominante",
+                "gabardina_clasica_color_predominante_sobre_ropa_casual",
+                "lenceria_fina_y_sensual_color_predominante",
+                "vestido_transparente_revelador_color_predominante",
+                "corset_muy_ajustado_color_predominante_y_minifalda",
+                "bikini_diminuto_color_predominante",
+                "vestido_con_escote_profundo_y_abertura_en_pierna_color_predominante",
+                "top_crop_revelador_color_predominante_y_shorts_muy_cortos"
+            ],
+            estacion_del_ano: [
+                "primavera_flores_y_colores_vivos",
+                "verano_caluroso_luz_brillante",
+                "otoño_hojas_secas_tonos_calidos",
+                "invierno_frio_luz_suave"
+            ],
+            fecha_festiva: [
+                "sin_festividad",
+                "dia_de_la_madre_celebracion",
+                "fiestas_patrias_peru_banderas_y_escarapelas",
+                "navidad_luces_y_adornos_festivos",
+                "año_nuevo_ambiente_de_fiesta",
+                "san_valentin_detalles_romanticos",
+                "halloween_decoracion_tematica"
+            ],
+            momento_del_dia: ["mañana_temprano", "mediodia", "tarde_suave", "golden_hour", "hora_azul", "noche_iluminada"],
+            locacion: [
+                "zona_urbana_miraflores_lima", 
+                "calles_modernas_de_surco_peru", 
+                "malecon_de_miraflores_con_vista_al_mar", 
+                "parque_kennedy_miraflores_desenfocado", 
+                "centro_empresarial_san_isidro_lima", 
+                "calles_bohemias_de_barranco_peru",
+                "cafeteria_moderna_en_surco"
+            ],
+            clima: [
+                "soleado_despejado", 
+                "ligeramente_nublado", 
+                "dia_lluvioso_reflejos", 
+                "bruma_matinal",
+                "lluvia_torrencial_cinematografica",
+                "niebla_densa_misteriosa",
+                "viento_fuerte_cabello_en_movimiento",
+                "cielo_nublado_dramatico",
+                "llovizna_fina_melancolica",
+                "tormenta_electrica_de_fondo",
+                "cielo_despejado_alto_contraste"
+            ],
+            estado_animo: [
+                "sonriente_natural", 
+                "riendo_abiertamente", 
+                "mirada_coqueta_lateral", 
+                "pensativa_serena", 
+                "confiada_profesional",
+                "seductora_labios_entreabiertos",
+                "seria_desafiante_empoderada",
+                "sorprendida_emocionada",
+                "guiñando_un_ojo_divertida",
+                "molesta_frunciendo_el_ceño",
+                "nostalgica_mirada_perdida",
+                "carcajada_espontanea",
+                "relajada_ojos_cerrados",
+                "aburrida_mirando_hacia_arriba"
+            ]
+        };
+
+        const defaultVariables = {
+            color_predominante: 'azul_turquesa',
+            ropa: 'abrigo_largo_turquesa_y_vestido_negro',
+            tipo_de_cuerpo: 'cuerpo_espectacular_y_tonificado',
+            estacion_del_ano: 'verano_caluroso',
+            fecha_festiva: 'sin_festividad',
+            momento_del_dia: 'golden_hour',
+            locacion: 'zona_urbana_miraflores_lima',
+            clima: 'soleado',
+            estado_animo: 'sonriente_natural'
+        };
+
+        const emptyVariables = {
+            color_predominante: '',
+            ropa: '',
+            tipo_de_cuerpo: '',
+            estacion_del_ano: '',
+            fecha_festiva: '',
+            momento_del_dia: '',
+            locacion: '',
+            clima: '',
+            estado_animo: ''
+        };
+
+        let variables = { ...defaultVariables };
+        let copiado = false;
+
+        // Renderizar controles dinámicamente
+        function renderizarControles() {
+            const container = document.getElementById('controls-container');
+            container.innerHTML = ''; // Limpiar
+
+            Object.entries(opciones).forEach(([key, valores]) => {
+                const div = document.createElement('div');
+                div.className = 'flex flex-col gap-1';
+
+                const label = document.createElement('label');
+                label.className = 'text-sm font-medium text-slate-600 capitalize';
+                label.textContent = key.replace(/_/g, ' ');
+
+                const select = document.createElement('select');
+                select.name = key;
+                select.className = 'w-full p-2.5 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all shadow-sm text-sm truncate';
+                
+                const optionVacia = document.createElement('option');
+                optionVacia.value = '';
+                optionVacia.textContent = '-- Seleccionar --';
+                select.appendChild(optionVacia);
+
+                valores.forEach(val => {
+                    const option = document.createElement('option');
+                    option.value = val;
+                    // Reemplazo dinámico para que se lea en el dropdown
+                    option.textContent = val.replace(/color_predominante/, variables.color_predominante || 'color').replace(/_/g, ' ');
+                    option.className = 'truncate';
+                    
+                    if (variables[key] === val) {
+                        option.selected = true;
+                    }
+                    
+                    select.appendChild(option);
+                });
+
+                select.addEventListener('change', (e) => {
+                    variables[e.target.name] = e.target.value;
+                    if (e.target.name === 'color_predominante') {
+                        // Re-renderizar para actualizar los textos de la ropa
+                        renderizarControles();
+                    }
+                    restaurarBotonCopia();
+                    generarPrompt();
+                });
+
+                div.appendChild(label);
+                div.appendChild(select);
+                container.appendChild(div);
+            });
+        }
+
+        // Generar prompt basado en variables actuales
+        function generarPrompt() {
+            const ropaFinal = variables.ropa ? variables.ropa.replace('color_predominante', variables.color_predominante ? variables.color_predominante.replace(/_/g, ' ') : 'color') : '';
+            const colorPrincipal = variables.color_predominante ? variables.color_predominante.replace(/_/g, ' ') : '';
+            const tipoCuerpo = variables.tipo_de_cuerpo ? variables.tipo_de_cuerpo.replace(/_/g, ' ') : '';
+            const estacion = variables.estacion_del_ano ? variables.estacion_del_ano.replace(/_/g, ' ') : '';
+            const festividad = variables.fecha_festiva && variables.fecha_festiva !== 'sin_festividad' ? variables.fecha_festiva.replace(/_/g, ' ') : '';
+
+            let prompt = `Fotografía hiperrealista editorial, plano medio. La mujer SIEMPRE está ubicada pegada al borde DERECHO del encuadre, ocupando el tercio derecho. `;
+            
+            if (tipoCuerpo) prompt += `Mujer con ${tipoCuerpo}. `;
+            
+            prompt += `Su rostro es extremadamente detallado: poros finos, vello facial sutil, textura de piel natural con imperfecciones mínimas y realismo máximo. USO ESTRICTO DE IMAGEN DE REFERENCIA: Mantener la identidad facial exacta de la mujer y el diseño exacto del teléfono celular que aparecen en la imagen subida. Pose: hablando por el celular de referencia en la oreja. `;
+            
+            if (colorPrincipal) prompt += `Paleta de colores dominada por tonos de ${colorPrincipal}. `;
+            if (ropaFinal) prompt += `Ropa: ${ropaFinal.replace(/_/g, ' ')}. `;
+            if (variables.estado_animo) prompt += `Actitud: ${variables.estado_animo.replace(/_/g, ' ')}. `;
+            
+            if (estacion) prompt += `Ambiente de estación: ${estacion}. `;
+            if (festividad) prompt += `Contexto festivo: decoraciones sutiles de fondo sobre ${festividad}. `;
+
+            const locacionClima = [variables.locacion, variables.clima].filter(Boolean).map(s => s.replace(/_/g, ' ')).join(', ');
+            if (locacionClima) prompt += `Locación: ${locacionClima}. `;
+            if (variables.momento_del_dia) prompt += `Iluminación: ${variables.momento_del_dia.replace(/_/g, ' ')}. `;
+            
+            prompt += `Fondo urbano desenfocado con bokeh suave que complementa los colores predominantes. Alta resolución, fotorrealismo crudo y natural. --ar 1:1`;
+            
+            document.getElementById('prompt-output').value = prompt;
+        }
+
+        // Manejo del botón de copia
+        function actualizarBotonCopia() {
+            const btn = document.getElementById('btn-copiar');
+            if (copiado) {
+                btn.className = "w-full py-3 px-4 rounded-xl font-medium text-white flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer bg-green-500 hover:bg-green-600";
+                btn.innerHTML = `<i data-lucide="check-circle-2" class="w-5 h-5"></i> ¡Prompt Copiado!`;
+            } else {
+                btn.className = "w-full py-3 px-4 rounded-xl font-medium text-white flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer bg-blue-600 hover:bg-blue-700";
+                btn.innerHTML = `<i data-lucide="copy" class="w-5 h-5"></i> Copiar Prompt al Portapapeles`;
+            }
+            lucide.createIcons();
+        }
+
+        function restaurarBotonCopia() {
+            copiado = false;
+            actualizarBotonCopia();
+        }
+
+        document.getElementById('btn-copiar').addEventListener('click', () => {
+            const textarea = document.getElementById('prompt-output');
+            textarea.select();
+            document.execCommand('copy');
+            copiado = true;
+            actualizarBotonCopia();
+            setTimeout(restaurarBotonCopia, 2000);
+        });
+
+        // Botones de acción general
+        document.getElementById('btn-limpiar').addEventListener('click', () => {
+            variables = { ...emptyVariables };
+            restaurarBotonCopia();
+            renderizarControles();
+            generarPrompt();
+        });
+
+        document.getElementById('btn-resetear').addEventListener('click', () => {
+            variables = { ...defaultVariables };
+            restaurarBotonCopia();
+            renderizarControles();
+            generarPrompt();
+        });
+
+        // Inicialización al cargar
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderizarControles();
+            generarPrompt();
+            actualizarBotonCopia();
+        });
+    </script>
+</body>
+</html>
